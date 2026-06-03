@@ -1,0 +1,836 @@
+import { useState, useEffect, useRef } from "react";
+
+// ─── COUNTRIES ───────────────────────────────────────────────────────────────
+const COUNTRIES = [
+  { country: "Nigeria", code: "NGN", symbol: "₦" },
+  { country: "United States", code: "USD", symbol: "$" },
+  { country: "United Kingdom", code: "GBP", symbol: "£" },
+  { country: "European Union", code: "EUR", symbol: "€" },
+  { country: "Ghana", code: "GHS", symbol: "GH₵" },
+  { country: "Kenya", code: "KES", symbol: "KSh" },
+  { country: "South Africa", code: "ZAR", symbol: "R" },
+  { country: "Uganda", code: "UGX", symbol: "USh" },
+  { country: "Tanzania", code: "TZS", symbol: "TSh" },
+  { country: "Rwanda", code: "RWF", symbol: "RF" },
+  { country: "Ethiopia", code: "ETB", symbol: "Br" },
+  { country: "Senegal", code: "XOF", symbol: "CFA" },
+  { country: "Ivory Coast", code: "XOF", symbol: "CFA" },
+  { country: "Cameroon", code: "XAF", symbol: "FCFA" },
+  { country: "Zambia", code: "ZMW", symbol: "ZK" },
+  { country: "Zimbabwe", code: "ZWL", symbol: "Z$" },
+  { country: "Egypt", code: "EGP", symbol: "E£" },
+  { country: "Morocco", code: "MAD", symbol: "MAD" },
+  { country: "Canada", code: "CAD", symbol: "CA$" },
+  { country: "Australia", code: "AUD", symbol: "A$" },
+  { country: "India", code: "INR", symbol: "₹" },
+  { country: "Jamaica", code: "JMD", symbol: "J$" },
+  { country: "Trinidad & Tobago", code: "TTD", symbol: "TT$" },
+  { country: "Barbados", code: "BBD", symbol: "Bds$" },
+  { country: "Brazil", code: "BRL", symbol: "R$" },
+  { country: "China", code: "CNY", symbol: "¥" },
+  { country: "Japan", code: "JPY", symbol: "¥" },
+  { country: "UAE", code: "AED", symbol: "د.إ" },
+  { country: "Saudi Arabia", code: "SAR", symbol: "﷼" },
+  { country: "Malaysia", code: "MYR", symbol: "RM" },
+  { country: "Singapore", code: "SGD", symbol: "S$" },
+  { country: "New Zealand", code: "NZD", symbol: "NZ$" },
+  { country: "Pakistan", code: "PKR", symbol: "₨" },
+  { country: "Bangladesh", code: "BDT", symbol: "৳" },
+  { country: "Mozambique", code: "MZN", symbol: "MT" },
+  { country: "Angola", code: "AOA", symbol: "Kz" },
+  { country: "DR Congo", code: "CDF", symbol: "FC" },
+  { country: "Botswana", code: "BWP", symbol: "P" },
+  { country: "Namibia", code: "NAD", symbol: "N$" },
+  { country: "Malawi", code: "MWK", symbol: "MK" },
+  { country: "Sierra Leone", code: "SLL", symbol: "Le" },
+  { country: "Liberia", code: "LRD", symbol: "L$" },
+  { country: "Gambia", code: "GMD", symbol: "D" },
+  { country: "Guinea", code: "GNF", symbol: "FG" },
+  { country: "Togo", code: "XOF", symbol: "CFA" },
+  { country: "Benin", code: "XOF", symbol: "CFA" },
+  { country: "Niger", code: "XOF", symbol: "CFA" },
+  { country: "Burkina Faso", code: "XOF", symbol: "CFA" },
+  { country: "Mali", code: "XOF", symbol: "CFA" },
+  { country: "Chad", code: "XAF", symbol: "FCFA" },
+  { country: "Sudan", code: "SDG", symbol: "SDG" },
+  { country: "Somalia", code: "SOS", symbol: "Sh" },
+  { country: "Djibouti", code: "DJF", symbol: "Fdj" },
+  { country: "Eritrea", code: "ERN", symbol: "Nfk" },
+  { country: "Comoros", code: "KMF", symbol: "CF" },
+  { country: "Mauritius", code: "MUR", symbol: "Rs" },
+  { country: "Seychelles", code: "SCR", symbol: "Rs" },
+  { country: "Cape Verde", code: "CVE", symbol: "Esc" },
+  { country: "Sao Tome", code: "STD", symbol: "Db" },
+  { country: "Mexico", code: "MXN", symbol: "MX$" },
+  { country: "Argentina", code: "ARS", symbol: "AR$" },
+  { country: "Colombia", code: "COP", symbol: "COL$" },
+  { country: "Peru", code: "PEN", symbol: "S/" },
+  { country: "Chile", code: "CLP", symbol: "CL$" },
+  { country: "Turkey", code: "TRY", symbol: "₺" },
+  { country: "Indonesia", code: "IDR", symbol: "Rp" },
+  { country: "Philippines", code: "PHP", symbol: "₱" },
+  { country: "Thailand", code: "THB", symbol: "฿" },
+  { country: "Vietnam", code: "VND", symbol: "₫" },
+  { country: "South Korea", code: "KRW", symbol: "₩" },
+  { country: "Israel", code: "ILS", symbol: "₪" },
+  { country: "Qatar", code: "QAR", symbol: "﷼" },
+  { country: "Kuwait", code: "KWD", symbol: "KD" },
+  { country: "Bahrain", code: "BHD", symbol: "BD" },
+  { country: "Oman", code: "OMR", symbol: "﷼" },
+  { country: "Jordan", code: "JOD", symbol: "JD" },
+  { country: "Lebanon", code: "LBP", symbol: "L£" },
+  { country: "Sri Lanka", code: "LKR", symbol: "Rs" },
+  { country: "Nepal", code: "NPR", symbol: "Rs" },
+  { country: "Myanmar", code: "MMK", symbol: "K" },
+  { country: "Cambodia", code: "KHR", symbol: "CR" },
+  { country: "Switzerland", code: "CHF", symbol: "Fr" },
+  { country: "Sweden", code: "SEK", symbol: "kr" },
+  { country: "Norway", code: "NOK", symbol: "kr" },
+  { country: "Denmark", code: "DKK", symbol: "kr" },
+  { country: "Poland", code: "PLN", symbol: "zł" },
+  { country: "Czech Republic", code: "CZK", symbol: "Kč" },
+  { country: "Hungary", code: "HUF", symbol: "Ft" },
+  { country: "Romania", code: "RON", symbol: "lei" },
+  { country: "Ukraine", code: "UAH", symbol: "₴" },
+  { country: "Russia", code: "RUB", symbol: "₽" },
+];
+
+// ─── LESSONS ─────────────────────────────────────────────────────────────────
+const LESSONS = [
+  {
+    term: "Cost Price", emoji: "🧵",
+    explanation: "Your cost price is the full amount it takes to bring an outfit to life. Not just the fabric — but every single thing you touched, used, and spent. Most designers only calculate half of it, and that is exactly where the money starts disappearing.",
+    example: "You bought fabric for {s}5,000, thread for {s}500, and spent {s}300 on transport to the market. Your cost price is already {s}5,800 — before you even pick up a needle.",
+    formula: null,
+  },
+  {
+    term: "Overhead Costs", emoji: "🏠",
+    explanation: "These are the costs that happen in the background whether you are sewing or not. Your rent, generator fuel, data — they are real costs that belong in your pricing. If you ignore them, you are the one paying for them silently every single day.",
+    example: "You spend {s}3,000 on fuel every week. If you make 3 outfits that week, that is {s}1,000 of fuel per outfit. That {s}1,000 should be inside your price.",
+    formula: null,
+  },
+  {
+    term: "Rent", emoji: "🏢",
+    explanation: "Your workspace costs money. Whether you pay for a shop or use a space in your home, that space has a price. The money for your rent must come from the work you do — not from your personal pocket. Every outfit you sew should carry a portion of your rent. How much you assign to each job depends on the size and value of that job. A big, expensive outfit carries more rent than a simple quick job.",
+    example: "Your rent is {s}240,000 per year — that is {s}20,000 per month. That month you complete 8 outfits. A big formal gown worth {s}80,000 might carry {s}3,000 of rent. A simple two-piece worth {s}15,000 might carry {s}500. The total across all jobs should be close to your monthly rent. The point is rent is always in the price — never invisible.",
+    formula: ["Annual Rent ÷ 12 = Monthly Rent", "Monthly Rent ÷ Number of Jobs That Month = Average Rent Per Job", "Then adjust up or down based on the size and value of each job"],
+  },
+  {
+    term: "Electricity & Fuel", emoji: "💡",
+    explanation: "Every time you sew, power is running. Your machine, your iron, your light, your generator — none of these are free. Your monthly power spend needs to be split across your jobs. A job that takes 3 days to complete consumes far more power than a two-piece you finish in 2 hours. The amount you charge for power should always reflect how long and how demanding that specific job was.",
+    example: "You spend {s}8,000 on electricity and fuel monthly. A complex dress that took you 4 days gets {s}1,500 in power costs. A simple skirt that took 2 hours gets {s}200. You know how long each job takes — so you decide the split. The important thing is that power is never free.",
+    formula: ["Monthly Power Spend ÷ Number of Jobs That Month = Average Power Cost Per Job", "Then adjust up or down based on how long each specific job took"],
+  },
+  {
+    term: "Your Labor", emoji: "⏰",
+    explanation: "Not all jobs are equal. Some take 2 hours. Some take 3 days. Some are straightforward. Some are complex, stressful, and require all your concentration. Your time is your most valuable resource and your labor charge must reflect the real effort you put in. A job that drains you for 3 days should never be priced the same as something you finish before lunch.",
+    example: "You make a heavily embellished aso-ebi gown that takes 4 days and every bit of your skill. Your labor for that job is {s}15,000. The next day you make a simple skirt in 2 hours. Your labor for that is {s}2,000. Same hands, same skill — but different time and effort. Price accordingly.",
+    formula: ["Hours Spent on Job × Your Hourly Rate = Labor Cost", "Complex or stressful job — add 30–50% on top", "Urgent or express job — add 50–100% on top"],
+  },
+  {
+    term: "Buffer", emoji: "🛡️",
+    explanation: "Things go wrong sometimes. Fabric gets spoiled. A zip breaks. A client asks for a last minute change. A buffer is a small percentage you add on top of your costs to protect yourself when these unexpected things happen. It is your safety net.",
+    example: "Your total costs are {s}15,000. A 5% buffer adds {s}750. That {s}750 could save you the day something unexpected happens — instead of you absorbing the loss silently.",
+    formula: null,
+  },
+  {
+    term: "Profit Margin", emoji: "📈",
+    explanation: "This is the most important lesson. Profit is not your salary — it is what your business keeps after everything is paid. Without profit, your business cannot grow, cannot save, and cannot survive a slow month. Profit is how your business stays alive and how you build something that lasts.",
+    example: "You spent {s}8,000 making a dress and charged {s}8,500. That {s}500 is not real profit — it is barely anything. But if you charged {s}12,000, your profit is {s}4,000. That money buys more fabric, pays for ads, and builds your business.",
+    formula: null,
+  },
+  {
+    term: "Selling Price", emoji: "💰",
+    explanation: "Your selling price is not a guess. It is a number you arrive at after calculating everything — your costs, your buffer, your profit. When you know your number is correct, you quote it with full confidence and you do not negotiate yourself down.",
+    example: "Cost price {s}10,000 + buffer {s}500 + 40% profit {s}4,200 = Selling price {s}14,700. That is your number. Own it.",
+    formula: null,
+  },
+  {
+    term: "Undercharging", emoji: "⚠️",
+    explanation: "Charging low to get more clients is a trap. It attracts clients who do not value your work, burns you out, and keeps your business permanently small. The right clients will always pay the right price. Your job is to know your worth and stand by it — every single time.",
+    example: "Amaka charged {s}5,000 for a dress that cost her {s}4,800 to make. After 10 dresses she was exhausted and had only {s}2,000 to show for it. That is not a business. That is free labor.",
+    formula: null,
+  },
+];
+
+// ─── CATEGORIES ──────────────────────────────────────────────────────────────
+const CATEGORIES = [
+  { id: "fabric", stage: "Stage 1", section: "Fabric & Main Materials", emoji: "🧶", hint: "What are you buying first before anything else?", items: ["Fabric", "Lining", "Interfacing"] },
+  { id: "trims", stage: "Stage 2", section: "Trims & Extras", emoji: "✂️", hint: "What else goes into the actual outfit?", items: ["Zipper / Hooks & Eye", "Buttons", "Elastic Band", "Boning", "Shoulder Pads", "Lace Trim / Ribbon", "Appliqués / Beads / Embellishments", "Hemming Tape"] },
+  { id: "tools", stage: "Stage 3", section: "Tools & Supplies", emoji: "📌", hint: "The small things you use while sewing", items: ["Thread", "Needles & Pins", "Pattern Paper"] },
+  { id: "overhead", stage: "Stage 4", section: "Business Running Costs", emoji: "💡", hint: "The cost of keeping your business open today", items: ["Electricity", "Generator Fuel", "Rent (share per outfit)", "Internet / Data", "Phone Calls"] },
+  { id: "labor", stage: "Stage 5", section: "Your Time & Skill", emoji: "⏰", hint: "The most forgotten cost of all", items: ["Consultation Time", "Fitting Session(s)", "Sewing Hours", "Correction / Redo Time"] },
+  { id: "finishing", stage: "Stage 6", section: "Finishing & Delivery", emoji: "📦", hint: "The final touches before it leaves your hands", items: ["Packaging", "Garment Bag / Hanger", "Tags & Labels", "Laundry Fee", "Delivery Fee", "POS / Transfer Charges"] },
+];
+
+// ─── STATUS ───────────────────────────────────────────────────────────────────
+const STATUS = {
+  inprogress: { label: "In Progress", emoji: "🟡", color: "#f59e0b", pale: "#fffbeb" },
+  completed: { label: "Completed", emoji: "✅", color: "#1a7a4a", pale: "#eafaf1" },
+  cancelled: { label: "Cancelled", emoji: "❌", color: "#c0392b", pale: "#fdf0ee" },
+};
+
+// ─── COLORS ───────────────────────────────────────────────────────────────────
+const C = {
+  bg: "#fdf6ee", card: "#ffffff", border: "#f0e0cc",
+  orange: "#e85d04", orangeLight: "#ff6b1a", orangePale: "#fff3eb",
+  brown: "#2d1a0e", muted: "#9a7560", gold: "#c9820a", goldLight: "#f5c842",
+  green: "#1a7a4a", greenPale: "#eafaf1", red: "#c0392b", redPale: "#fdf0ee",
+  yellow: "#f59e0b", yellowPale: "#fffbeb",
+  shadow: "0 2px 16px rgba(232,93,4,0.08)", shadowMd: "0 4px 24px rgba(232,93,4,0.13)",
+};
+
+// ─── STYLES ───────────────────────────────────────────────────────────────────
+const btnPrimary = { width: "100%", padding: "15px 24px", background: `linear-gradient(135deg, ${C.orange}, ${C.orangeLight})`, color: "#fff", border: "none", borderRadius: 12, fontSize: 16, fontWeight: "bold", cursor: "pointer", fontFamily: "Georgia, serif", boxShadow: "0 4px 14px rgba(232,93,4,0.3)" };
+const btnOutline = { padding: "12px 16px", background: "transparent", border: `2px solid ${C.orange}`, color: C.orange, borderRadius: 12, fontSize: 13, fontWeight: "bold", cursor: "pointer", fontFamily: "Georgia, serif" };
+const cardStyle = { background: C.card, border: `1px solid ${C.border}`, borderRadius: 16, padding: 20, marginBottom: 16, boxShadow: C.shadow };
+const inputStyle = { width: "100%", padding: "11px 14px", background: C.bg, border: `1.5px solid ${C.border}`, borderRadius: 10, color: C.brown, fontSize: 15, fontFamily: "Georgia, serif", outline: "none", boxSizing: "border-box" };
+const labelStyle = { display: "block", fontSize: 14, color: C.brown, marginBottom: 8, fontWeight: "bold" };
+const headingStyle = { fontSize: 22, color: C.brown, marginBottom: 8, fontFamily: "Georgia, serif", fontWeight: "bold" };
+const subStyle = { fontSize: 14, color: C.muted, lineHeight: 1.7, marginBottom: 20 };
+
+// ─── STORAGE ──────────────────────────────────────────────────────────────────
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
+
+function initCalc() {
+  return { outfitName: "", costs: {}, customItems: Object.fromEntries(CATEGORIES.map(c => [c.id, []])), buffer: 5, profit: 30, status: "inprogress" };
+}
+
+// ─── MAIN ─────────────────────────────────────────────────────────────────────
+export default function ChargeRight() {
+  const [screen, setScreen] = useState("loading");
+  const [profile, setProfile] = useState({ name: "", brand: "", currency: "NGN", symbol: "₦", country: "Nigeria" });
+  const [setupStep, setSetupStep] = useState(0);
+  const [countrySearch, setCountrySearch] = useState("");
+  const [showLessonIntro, setShowLessonIntro] = useState(true);
+  const [lessonIdx, setLessonIdx] = useState(0);
+  const [calc, setCalc] = useState(initCalc());
+  const [history, setHistory] = useState([]);
+  const [activeHistory, setActiveHistory] = useState(null);
+  const [historyFilter, setHistoryFilter] = useState("all");
+  const [quoteStyle, setQuoteStyle] = useState("minimal");
+  const [quoteClient, setQuoteClient] = useState("");
+  const [quoteTier, setQuoteTier] = useState("recommended");
+  const [quoteText, setQuoteText] = useState("");
+  const [depositAmt, setDepositAmt] = useState(0);
+  const [copySuccess, setCopySuccess] = useState("");
+  const marketRef = useRef(null);
+  const quoteRef = useRef(null);
+
+  const sym = profile.symbol || "₦";
+  const fmt = (n) => sym + Math.round(n).toLocaleString();
+
+  useEffect(() => {
+    const p = load("cr_profile3", null);
+    const h = load("cr_history3", []);
+    setHistory(h);
+    if (p && p.name && p.brand) { setProfile(p); setScreen("home"); }
+    else setScreen("setup");
+  }, []);
+
+  // ─── CALCULATIONS ─────────────────────────────────────────────────────────
+  const totalPreset = Object.entries(calc.costs).reduce((s, [, v]) => s + (parseFloat(v) || 0), 0);
+  const totalCustom = Object.values(calc.customItems).flat().reduce((s, i) => s + (parseFloat(i.price) || 0), 0);
+  const allCosts = totalPreset + totalCustom;
+  const bufferAmt = allCosts * calc.buffer / 100;
+  const costWithBuffer = allCosts + bufferAmt;
+  const profitAmt = costWithBuffer * calc.profit / 100;
+  const recommended = Math.round(costWithBuffer + profitAmt);
+  const minimum = Math.round(costWithBuffer * 1.1);
+  const premium = Math.round(costWithBuffer * (1 + (calc.profit / 100) * 1.6));
+  const tierPrice = { minimum, recommended, premium };
+
+  const skippedCats = CATEGORIES.filter(cat => {
+    const p = cat.items.reduce((s, item) => s + (parseFloat(calc.costs[`${cat.id}_${item}`]) || 0), 0);
+    const c = (calc.customItems[cat.id] || []).reduce((s, i) => s + (parseFloat(i.price) || 0), 0);
+    return p + c === 0;
+  });
+
+  const marketList = CATEGORIES.map(cat => {
+    const items = [];
+    cat.items.forEach(item => { const v = parseFloat(calc.costs[`${cat.id}_${item}`]); if (v > 0) items.push({ label: item, price: v }); });
+    (calc.customItems[cat.id] || []).forEach(ci => { const v = parseFloat(ci.price); if (ci.label.trim() && v > 0) items.push({ label: ci.label, price: v }); });
+    return { ...cat, items };
+  }).filter(c => c.items.length > 0);
+
+  // ─── TRACKER ──────────────────────────────────────────────────────────────
+  const tracker = { inprogress: { count: 0, revenue: 0 }, completed: { count: 0, revenue: 0, profit: 0 }, cancelled: { count: 0, revenue: 0 } };
+  history.forEach(h => {
+    const st = h.status || "inprogress";
+    if (tracker[st]) { tracker[st].count++; tracker[st].revenue += h.recommended; if (st === "completed") tracker[st].profit += (h.recommended - h.allCosts); }
+  });
+
+  // ─── COST HELPERS ─────────────────────────────────────────────────────────
+  const updateCost = (id, val) => setCalc(p => ({ ...p, costs: { ...p.costs, [id]: val } }));
+  const addCustom = (catId) => setCalc(p => ({ ...p, customItems: { ...p.customItems, [catId]: [...p.customItems[catId], { id: Date.now(), label: "", price: "" }] } }));
+  const updateCustom = (catId, idx, field, val) => setCalc(p => { const arr = [...p.customItems[catId]]; arr[idx] = { ...arr[idx], [field]: val }; return { ...p, customItems: { ...p.customItems, [catId]: arr } }; });
+  const removeCustom = (catId, idx) => setCalc(p => { const arr = [...p.customItems[catId]]; arr.splice(idx, 1); return { ...p, customItems: { ...p.customItems, [catId]: arr } }; });
+
+  // ─── HISTORY HELPERS ──────────────────────────────────────────────────────
+  function saveCalcToHistory() {
+    const entry = { id: Date.now(), outfitName: calc.outfitName, date: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }), recommended, minimum, premium, allCosts, buffer: calc.buffer, profit: calc.profit, status: calc.status, marketList };
+    const newH = [entry, ...history];
+    setHistory(newH);
+    save("cr_history3", newH);
+  }
+
+  function updateHistoryStatus(id, status) {
+    const updated = history.map(h => h.id === id ? { ...h, status } : h);
+    setHistory(updated);
+    save("cr_history3", updated);
+    if (activeHistory?.id === id) setActiveHistory({ ...activeHistory, status });
+  }
+
+  function deleteHistory(id) {
+    const updated = history.filter(h => h.id !== id);
+    setHistory(updated);
+    save("cr_history3", updated);
+    setActiveHistory(null);
+  }
+
+  // ─── QUOTE HELPERS ────────────────────────────────────────────────────────
+  const today = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+
+  function buildTemplate(tier, dep) {
+    const price = fmt(tierPrice[tier]);
+    const deposit = fmt(dep !== undefined ? dep : depositAmt);
+    if (tier === "minimum") return `Hello ${quoteClient || "Client"},\n\nThank you for reaching out to ${profile.brand}.\n\nBased on your requirements, the price for your ${calc.outfitName} is ${price}.\n\nInitial Deposit Required: ${deposit}\n\nThis covers all materials and professional finishing.\n\nDate: ${today}\n\nKindly confirm to proceed.\n\nWarm regards,\n${profile.brand}`;
+    if (tier === "recommended") return `Hello ${quoteClient || "Client"},\n\nThank you for choosing ${profile.brand}.\n\nI am pleased to present your quote for ${calc.outfitName}.\n\nPrice: ${price}\nInitial Deposit Required: ${deposit}\n\nThis covers all materials, expert finishing, and my professional fee.\n\nDate: ${today}\n\nPlease confirm at your earliest convenience so we can get started.\n\nWarm regards,\n${profile.brand}`;
+    return `Dear ${quoteClient || "Client"},\n\nThank you for your interest in ${profile.brand}.\n\nIt is my pleasure to present the following quote for your ${calc.outfitName}.\n\nPrice: ${price}\nInitial Deposit Required: ${deposit}\n\nThis includes premium materials, expert craftsmanship, priority handling, and professional finishing.\n\nDate: ${today}\n\nI look forward to bringing your vision to life. Please confirm to secure your slot.\n\nWith regards,\n${profile.brand}`;
+  }
+
+  function initQuote(tier) {
+    const dep = Math.round(tierPrice[tier] * 0.5);
+    setDepositAmt(dep);
+    setQuoteTier(tier);
+    setQuoteText(buildTemplate(tier, dep));
+  }
+
+  useEffect(() => {
+    if (screen === "quote") setQuoteText(buildTemplate(quoteTier));
+  }, [quoteClient, quoteTier, depositAmt]);
+
+  // ─── COPY ─────────────────────────────────────────────────────────────────
+  function copyText(text, label) {
+    const fallback = () => {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.cssText = "position:fixed;opacity:0;top:0;left:0;";
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      try { document.execCommand("copy"); setCopySuccess(label); setTimeout(() => setCopySuccess(""), 2500); } catch {}
+      document.body.removeChild(ta);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(() => { setCopySuccess(label); setTimeout(() => setCopySuccess(""), 2500); }).catch(fallback);
+    } else { fallback(); }
+  }
+
+  function getMarketListText() {
+    let txt = `MARKET LIST — ${calc.outfitName}\n${"─".repeat(32)}\n`;
+    marketList.forEach(cat => { txt += `\n${cat.emoji} ${cat.section.toUpperCase()}\n`; cat.items.forEach(item => { txt += `  ☐ ${item.label} — ${fmt(item.price)}\n`; }); });
+    txt += `\n${"─".repeat(32)}\nTOTAL SHOPPING BUDGET: ${fmt(allCosts)}`;
+    return txt;
+  }
+
+  function saveAsImage(ref, filename) {
+    alert(`To save as image: take a screenshot of the ${filename} section on your screen.`);
+  }
+
+  // ─── SCREENS ──────────────────────────────────────────────────────────────
+
+  if (screen === "loading") return <div style={{ minHeight: "100vh", background: C.bg, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 48 }}>✂️</div>;
+
+  // ── SETUP ──
+  if (screen === "setup") return (
+    <Wrap>
+      <div style={{ textAlign: "center", paddingTop: 32 }}>
+        <div style={{ fontSize: 56, marginBottom: 10 }}>✂️</div>
+        <div style={{ fontSize: 26, fontWeight: "bold", color: C.orange, letterSpacing: 2, marginBottom: 4 }}>ChargeRight</div>
+        <div style={{ fontSize: 11, color: C.muted, letterSpacing: 2, marginBottom: 28 }}>FASHION PRICING TOOL</div>
+
+        {setupStep === 0 && <>
+          <h2 style={{ ...headingStyle, textAlign: "center" }}>Welcome. Let's set up your tool.</h2>
+          <p style={{ ...subStyle, textAlign: "center" }}>This takes 30 seconds. You only do this once.</p>
+          <div style={cardStyle}>
+            <label style={labelStyle}>Your Name</label>
+            <input style={inputStyle} placeholder="e.g. Shalom" value={profile.name} onChange={e => setProfile(p => ({ ...p, name: e.target.value }))} />
+          </div>
+          <div style={cardStyle}>
+            <label style={labelStyle}>Your Brand Name</label>
+            <input style={inputStyle} placeholder="e.g. Shadriel Fashion World" value={profile.brand} onChange={e => setProfile(p => ({ ...p, brand: e.target.value }))} />
+          </div>
+          <button style={{ ...btnPrimary, opacity: profile.name && profile.brand ? 1 : 0.4 }} disabled={!profile.name || !profile.brand} onClick={() => setSetupStep(1)}>Next →</button>
+        </>}
+
+        {setupStep === 1 && <>
+          <h2 style={{ ...headingStyle, textAlign: "center" }}>Where are you based?</h2>
+          <p style={{ ...subStyle, textAlign: "center" }}>Select your country to set your currency.</p>
+          <div style={cardStyle}>
+            <input style={{ ...inputStyle, marginBottom: 12 }} placeholder="🔍 Search your country..." value={countrySearch} onChange={e => setCountrySearch(e.target.value)} />
+            <div style={{ maxHeight: 300, overflowY: "auto" }}>
+              {COUNTRIES.filter(c => c.country.toLowerCase().includes(countrySearch.toLowerCase())).map(cur => (
+                <div key={`${cur.country}-${cur.code}`} onClick={() => setProfile(p => ({ ...p, currency: cur.code, symbol: cur.symbol, country: cur.country }))}
+                  style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 8px", borderBottom: `1px solid ${C.border}`, cursor: "pointer", background: profile.country === cur.country ? C.orangePale : "transparent", borderRadius: 8 }}>
+                  <span style={{ fontSize: 14, color: C.brown }}>{cur.country}</span>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <span style={{ fontSize: 13, color: C.muted, fontWeight: "bold" }}>{cur.symbol}</span>
+                    <div style={{ width: 18, height: 18, borderRadius: "50%", border: `2px solid ${C.orange}`, background: profile.country === cur.country ? C.orange : "transparent", flexShrink: 0 }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <button style={btnPrimary} onClick={() => { save("cr_profile3", profile); setScreen("lessons"); setShowLessonIntro(true); setLessonIdx(0); }}>Save & Continue →</button>
+        </>}
+      </div>
+    </Wrap>
+  );
+
+  // ── LESSONS ──
+  if (screen === "lessons") {
+    if (showLessonIntro) return (
+      <Wrap profile={profile} onBack={() => setScreen("home")}>
+        <div style={{ textAlign: "center", paddingTop: 24 }}>
+          <div style={{ fontSize: 56, marginBottom: 16 }}>📚</div>
+          <h2 style={{ fontSize: 24, color: C.orange, marginBottom: 16, fontFamily: "Georgia, serif", fontWeight: "bold" }}>Before You Start Calculating</h2>
+          <div style={{ ...cardStyle, textAlign: "left" }}>
+            <p style={{ fontSize: 15, color: C.brown, lineHeight: 1.9, marginBottom: 0 }}>
+              There are some important terms you need to understand. These are the <b>foundation of correct pricing.</b>
+            </p>
+          </div>
+          <div style={{ ...cardStyle, textAlign: "left", background: C.orangePale, border: `1.5px solid ${C.orange}` }}>
+            <p style={{ fontSize: 15, color: C.brown, lineHeight: 1.9, margin: 0 }}>
+              Take a few minutes to read through all 9 lessons. They could <b>change the way you charge forever.</b> You can always come back to review them anytime from the home screen.
+            </p>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 24 }}>
+            {LESSONS.map((l, i) => (
+              <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, background: C.white, border: `1px solid ${C.border}`, borderRadius: 12, padding: "12px 16px" }}>
+                <span style={{ fontSize: 20 }}>{l.emoji}</span>
+                <span style={{ fontSize: 14, color: C.brown, fontWeight: "bold" }}>{l.term}</span>
+              </div>
+            ))}
+          </div>
+          <button style={btnPrimary} onClick={() => setShowLessonIntro(false)}>Start Lessons →</button>
+        </div>
+      </Wrap>
+    );
+
+    const lesson = LESSONS[lessonIdx];
+    const exText = lesson.example.replace(/{s}/g, sym);
+    return (
+      <Wrap profile={profile} onBack={() => lessonIdx === 0 ? setShowLessonIntro(true) : setLessonIdx(lessonIdx - 1)}>
+        <div style={{ fontSize: 11, color: C.muted, letterSpacing: 2, marginBottom: 6, textAlign: "center" }}>LESSON {lessonIdx + 1} OF {LESSONS.length}</div>
+        <div style={{ height: 4, background: C.border, borderRadius: 2, marginBottom: 20 }}>
+          <div style={{ height: "100%", width: `${((lessonIdx + 1) / LESSONS.length) * 100}%`, background: C.orange, borderRadius: 2, transition: "width 0.4s" }} />
+        </div>
+        <div style={cardStyle}>
+          <div style={{ fontSize: 48, textAlign: "center", marginBottom: 12 }}>{lesson.emoji}</div>
+          <h2 style={{ fontSize: 22, color: C.orange, textAlign: "center", marginBottom: 16 }}>{lesson.term}</h2>
+          <p style={{ fontSize: 15, color: C.brown, lineHeight: 1.85, marginBottom: 20 }}>{lesson.explanation}</p>
+
+          {/* Example box */}
+          <div style={{ background: C.orangePale, borderLeft: `4px solid ${C.orange}`, borderRadius: 8, padding: 16, marginBottom: lesson.formula ? 16 : 0 }}>
+            <div style={{ fontSize: 11, color: C.orange, fontWeight: "bold", letterSpacing: 1, marginBottom: 8 }}>📌 PRACTICAL EXAMPLE</div>
+            <p style={{ fontSize: 14, color: C.brown, lineHeight: 1.8, margin: 0 }}>{exText}</p>
+          </div>
+
+          {/* Formula box */}
+          {lesson.formula && (
+            <div style={{ background: C.orange, borderRadius: 10, padding: 16, marginTop: 16 }}>
+              <div style={{ fontSize: 11, color: "rgba(255,255,255,0.8)", fontWeight: "bold", letterSpacing: 1, marginBottom: 10 }}>🧮 FORMULA</div>
+              {lesson.formula.map((line, i) => (
+                <div key={i} style={{ fontSize: 14, color: "#fff", lineHeight: 1.8, marginBottom: i < lesson.formula.length - 1 ? 6 : 0, fontStyle: line.startsWith("Then") ? "italic" : "normal", opacity: line.startsWith("Then") ? 0.85 : 1 }}>
+                  {line.startsWith("Then") ? `• ${line}` : `${i + 1}. ${line}`}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <button onClick={() => { if (lessonIdx < LESSONS.length - 1) setLessonIdx(lessonIdx + 1); else setScreen("home"); }} style={btnPrimary}>
+          {lessonIdx < LESSONS.length - 1 ? `Next: ${LESSONS[lessonIdx + 1].term} →` : "Start Using ChargeRight →"}
+        </button>
+      </Wrap>
+    );
+  }
+
+  // ── HOME ──
+  if (screen === "home") return (
+    <Wrap profile={profile}>
+      <h2 style={{ fontSize: 20, color: C.brown, marginBottom: 2 }}>Welcome back, {profile.name}. 👋</h2>
+      <p style={{ fontSize: 14, color: C.muted, marginBottom: 24 }}>What is {profile.brand} making today?</p>
+
+      <div style={{ marginBottom: 24 }}>
+        <div style={{ fontSize: 11, color: C.orange, fontWeight: "bold", letterSpacing: 2, marginBottom: 12 }}>PROFIT TRACKER</div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
+          {[
+            { key: "inprogress", label: "In Progress", value: fmt(tracker.inprogress.revenue), sub: `${tracker.inprogress.count} jobs` },
+            { key: "completed", label: "Completed", value: fmt(tracker.completed.revenue), sub: `Profit: ${fmt(tracker.completed.profit)}` },
+            { key: "cancelled", label: "Cancelled", value: fmt(tracker.cancelled.revenue), sub: `${tracker.cancelled.count} jobs` },
+          ].map(t => {
+            const s = STATUS[t.key];
+            return (
+              <div key={t.key} style={{ background: s.pale, border: `1.5px solid ${s.color}`, borderRadius: 14, padding: 12, textAlign: "center" }}>
+                <div style={{ fontSize: 10, color: s.color, fontWeight: "bold", marginBottom: 6, lineHeight: 1.3 }}>{t.label}</div>
+                <div style={{ fontSize: 14, fontWeight: "bold", color: C.brown, marginBottom: 2 }}>{t.value}</div>
+                <div style={{ fontSize: 10, color: C.muted }}>{t.sub}</div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <button style={btnPrimary} onClick={() => { setCalc(initCalc()); setScreen("calc_name"); }}>+ Start New Calculation</button>
+      <div style={{ display: "flex", gap: 12, marginTop: 12 }}>
+        <button style={{ ...btnOutline, flex: 1 }} onClick={() => { setShowLessonIntro(true); setLessonIdx(0); setScreen("lessons"); }}>📚 Lessons</button>
+        <button style={{ ...btnOutline, flex: 1 }} onClick={() => setScreen("history")}>🕐 History</button>
+      </div>
+    </Wrap>
+  );
+
+  // ── CALC NAME ──
+  if (screen === "calc_name") return (
+    <Wrap profile={profile} onBack={() => setScreen("home")}>
+      <h2 style={headingStyle}>What are you making?</h2>
+      <p style={subStyle}>Give this outfit a name. It will appear on your market list and client quote.</p>
+      <div style={cardStyle}>
+        <label style={labelStyle}>Outfit Name or Description</label>
+        <input style={inputStyle} placeholder="e.g. Red corset dress for Amaka" value={calc.outfitName} onChange={e => setCalc(p => ({ ...p, outfitName: e.target.value }))} />
+      </div>
+      <button style={{ ...btnPrimary, opacity: calc.outfitName.trim() ? 1 : 0.4 }} disabled={!calc.outfitName.trim()} onClick={() => setScreen("calc_costs")}>Add Costs →</button>
+    </Wrap>
+  );
+
+  // ── CALC COSTS ──
+  if (screen === "calc_costs") return (
+    <Wrap profile={profile} onBack={() => setScreen("calc_name")}>
+      <h2 style={headingStyle}>Fill in your costs</h2>
+      <p style={subStyle}>Enter 0 for items that don't apply. Use "+ Add item" for anything not listed.</p>
+      {CATEGORIES.map(cat => (
+        <div key={cat.id} style={{ marginBottom: 24 }}>
+          <div style={{ fontSize: 11, color: C.orange, letterSpacing: 2, fontWeight: "bold", marginBottom: 4, display: "flex", gap: 8 }}><span>{cat.emoji}</span><span>{cat.stage.toUpperCase()} — {cat.section.toUpperCase()}</span></div>
+          <p style={{ fontSize: 12, color: C.muted, marginBottom: 10, fontStyle: "italic" }}>{cat.hint}</p>
+          <div style={cardStyle}>
+            {cat.items.map((item) => (
+              <div key={item} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingBottom: 12, marginBottom: 12, borderBottom: `1px solid ${C.border}` }}>
+                <label style={{ fontSize: 14, color: C.brown, flex: 1 }}>{item}</label>
+                <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                  <span style={{ fontSize: 13, color: C.muted }}>{sym}</span>
+                  <input type="number" min="0" placeholder="0" value={calc.costs[`${cat.id}_${item}`] || ""} onChange={e => updateCost(`${cat.id}_${item}`, e.target.value)} style={{ ...inputStyle, width: 110, textAlign: "right", padding: "6px 10px" }} />
+                </div>
+              </div>
+            ))}
+            {(calc.customItems[cat.id] || []).map((ci, idx) => (
+              <div key={ci.id} style={{ display: "flex", alignItems: "center", gap: 8, paddingBottom: 12, marginBottom: 12, borderBottom: `1px solid ${C.border}` }}>
+                <input type="text" placeholder="Item name..." value={ci.label} onChange={e => updateCustom(cat.id, idx, "label", e.target.value)} style={{ ...inputStyle, flex: 1, padding: "6px 10px" }} />
+                <span style={{ fontSize: 13, color: C.muted }}>{sym}</span>
+                <input type="number" min="0" placeholder="0" value={ci.price} onChange={e => updateCustom(cat.id, idx, "price", e.target.value)} style={{ ...inputStyle, width: 90, textAlign: "right", padding: "6px 10px" }} />
+                <button onClick={() => removeCustom(cat.id, idx)} style={{ background: "none", border: "none", color: C.red, cursor: "pointer", fontSize: 20, padding: "0 2px" }}>×</button>
+              </div>
+            ))}
+            <button onClick={() => addCustom(cat.id)} style={{ width: "100%", background: "none", border: `1.5px dashed ${C.muted}`, borderRadius: 8, color: C.muted, padding: "9px", cursor: "pointer", fontSize: 13 }}>+ Add item</button>
+          </div>
+        </div>
+      ))}
+      <div style={{ background: C.orangePale, border: `1.5px solid ${C.orange}`, borderRadius: 14, padding: 16, marginBottom: 24, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <span style={{ color: C.brown, fontSize: 14 }}>Total so far</span>
+        <span style={{ color: C.orange, fontSize: 22, fontWeight: "bold" }}>{fmt(allCosts)}</span>
+      </div>
+      <button style={btnPrimary} onClick={() => setScreen("calc_profit")}>Set Profit & Buffer →</button>
+    </Wrap>
+  );
+
+  // ── CALC PROFIT ──
+  if (screen === "calc_profit") return (
+    <Wrap profile={profile} onBack={() => setScreen("calc_costs")}>
+      <h2 style={headingStyle}>Set your profit & buffer</h2>
+      <p style={subStyle}>This is your reward for your skill. Never skip this step.</p>
+      <div style={cardStyle}>
+        <label style={labelStyle}>Buffer — for surprises</label>
+        <p style={{ fontSize: 12, color: C.muted, marginBottom: 12 }}>Recommended: 5–10%</p>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 6 }}>
+          <input type="range" min={0} max={20} value={calc.buffer} onChange={e => setCalc(p => ({ ...p, buffer: Number(e.target.value) }))} style={{ flex: 1, accentColor: C.orange }} />
+          <span style={{ color: C.orange, fontSize: 20, fontWeight: "bold", minWidth: 44, textAlign: "right" }}>{calc.buffer}%</span>
+        </div>
+        <div style={{ fontSize: 13, color: C.brown }}>Buffer amount: <b>{fmt(bufferAmt)}</b></div>
+      </div>
+      <div style={cardStyle}>
+        <label style={labelStyle}>Profit Margin — your business growth</label>
+        <p style={{ fontSize: 12, color: C.muted, marginBottom: 12 }}>Recommended: 30–50%</p>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 6 }}>
+          <input type="range" min={10} max={100} value={calc.profit} onChange={e => setCalc(p => ({ ...p, profit: Number(e.target.value) }))} style={{ flex: 1, accentColor: C.orange }} />
+          <span style={{ color: C.orange, fontSize: 20, fontWeight: "bold", minWidth: 44, textAlign: "right" }}>{calc.profit}%</span>
+        </div>
+        <div style={{ fontSize: 13, color: C.brown }}>Profit amount: <b>{fmt(profitAmt)}</b></div>
+      </div>
+
+      <div style={{ fontSize: 11, color: C.orange, fontWeight: "bold", letterSpacing: 2, marginBottom: 10 }}>JOB STATUS</div>
+      <div style={{ display: "flex", gap: 10, marginBottom: 20 }}>
+        {Object.entries(STATUS).map(([key, s]) => (
+          <div key={key} onClick={() => setCalc(p => ({ ...p, status: key }))}
+            style={{ flex: 1, padding: 12, borderRadius: 12, border: `2px solid ${calc.status === key ? s.color : C.border}`, background: calc.status === key ? s.pale : C.white, cursor: "pointer", textAlign: "center" }}>
+            <div style={{ fontSize: 18, marginBottom: 4 }}>{s.emoji}</div>
+            <div style={{ fontSize: 11, color: calc.status === key ? s.color : C.muted, fontWeight: "bold" }}>{s.label}</div>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ ...cardStyle, background: C.orangePale }}>
+        {[[`Total costs`, fmt(allCosts)], [`Buffer (${calc.buffer}%)`, `+ ${fmt(bufferAmt)}`], [`Profit (${calc.profit}%)`, `+ ${fmt(profitAmt)}`]].map(([l, v], i) => (
+          <div key={i} style={{ display: "flex", justifyContent: "space-between", marginBottom: 10 }}>
+            <span style={{ color: C.muted, fontSize: 13 }}>{l}</span>
+            <span style={{ color: C.brown, fontSize: 14, fontWeight: "bold" }}>{v}</span>
+          </div>
+        ))}
+        <div style={{ borderTop: `1px solid ${C.border}`, paddingTop: 12, display: "flex", justifyContent: "space-between" }}>
+          <span style={{ color: C.brown, fontWeight: "bold" }}>Recommended charge</span>
+          <span style={{ color: C.orange, fontSize: 22, fontWeight: "bold" }}>{fmt(recommended)}</span>
+        </div>
+      </div>
+      <button style={btnPrimary} onClick={() => { saveCalcToHistory(); setScreen("result"); }}>See Full Result →</button>
+    </Wrap>
+  );
+
+  // ── RESULT ──
+  if (screen === "result") return (
+    <Wrap profile={profile} onBack={() => setScreen("calc_profit")}>
+      <div style={{ textAlign: "center", paddingBottom: 20 }}>
+        <div style={{ fontSize: 48, marginBottom: 8 }}>🎉</div>
+        <h2 style={{ fontSize: 24, color: C.brown, marginBottom: 4 }}>{calc.outfitName}</h2>
+        <p style={{ fontSize: 13, color: C.muted }}>Your pricing breakdown is ready</p>
+      </div>
+
+      <div style={{ fontSize: 12, color: C.orange, fontWeight: "bold", letterSpacing: 2, marginBottom: 12 }}>YOUR PRICING OPTIONS</div>
+      {[{ tier: "minimum", label: "Minimum Price", desc: "For budget clients. Costs covered, very small profit.", price: minimum, color: C.muted }, { tier: "recommended", label: "Recommended Price", desc: "Healthy profit. Your standard charge.", price: recommended, color: C.orange }, { tier: "premium", label: "Premium Price", desc: "For express jobs, VIP clients, complex designs.", price: premium, color: C.gold }].map(t => (
+        <div key={t.tier} style={{ ...cardStyle, borderLeft: `4px solid ${t.color}`, marginBottom: 12 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+            <div><div style={{ fontSize: 14, fontWeight: "bold", color: t.color, marginBottom: 4 }}>{t.label}</div><div style={{ fontSize: 12, color: C.muted }}>{t.desc}</div></div>
+            <div style={{ fontSize: 22, fontWeight: "bold", color: t.color }}>{fmt(t.price)}</div>
+          </div>
+        </div>
+      ))}
+
+      <div style={{ background: C.greenPale, border: `1.5px solid ${C.green}`, borderRadius: 14, padding: 16, marginBottom: 16 }}>
+        <div style={{ fontSize: 12, color: C.green, fontWeight: "bold", marginBottom: 8 }}>💡 Money You Would Have Lost</div>
+        <p style={{ fontSize: 14, color: C.brown, lineHeight: 1.8, margin: 0 }}>
+          If you had only charged your material costs ({fmt(allCosts)}), you would have lost <b style={{ color: C.orange }}>{fmt(recommended - allCosts)}</b> on this outfit. Over 10 outfits that is <b style={{ color: C.orange }}>{fmt((recommended - allCosts) * 10)}</b> left on the table.
+        </p>
+      </div>
+
+      {skippedCats.length > 0 && (
+        <div style={{ background: C.yellowPale, border: `1.5px solid ${C.yellow}`, borderRadius: 14, padding: 16, marginBottom: 16 }}>
+          <div style={{ fontSize: 12, color: C.gold, fontWeight: "bold", marginBottom: 8 }}>⚠️ Possible Missing Costs</div>
+          <p style={{ fontSize: 13, color: C.brown, marginBottom: 10 }}>You entered {sym}0 for these. Are you sure they don't apply?</p>
+          {skippedCats.map(cat => <div key={cat.id} style={{ fontSize: 13, color: C.muted, marginBottom: 4 }}>• {cat.emoji} {cat.section}</div>)}
+        </div>
+      )}
+
+      {marketList.length > 0 && (
+        <div style={{ marginBottom: 20 }}>
+          <div style={{ fontSize: 14, fontWeight: "bold", color: C.brown, marginBottom: 4 }}>🛒 Your Market List</div>
+          <p style={{ fontSize: 12, color: C.muted, marginBottom: 14 }}>Everything you need. Copy as text or save as image.</p>
+          <div ref={marketRef} style={{ background: C.white, border: `1px solid ${C.border}`, borderRadius: 16, padding: 20 }}>
+            <div style={{ fontSize: 16, fontWeight: "bold", color: C.orange, marginBottom: 2 }}>{profile.brand}</div>
+            <div style={{ fontSize: 11, color: C.muted, marginBottom: 16, letterSpacing: 1 }}>MARKET LIST — {calc.outfitName.toUpperCase()}</div>
+            {marketList.map(cat => (
+              <div key={cat.id} style={{ marginBottom: 14 }}>
+                <div style={{ fontSize: 11, color: C.orange, fontWeight: "bold", letterSpacing: 1, marginBottom: 8 }}>{cat.emoji} {cat.section.toUpperCase()}</div>
+                {cat.items.map((item, i) => (
+                  <div key={i} style={{ display: "flex", justifyContent: "space-between", paddingBottom: 8, marginBottom: 8, borderBottom: i < cat.items.length - 1 ? `1px solid ${C.border}` : "none" }}>
+                    <span style={{ fontSize: 14, color: C.brown }}>☐ {item.label}</span>
+                    <span style={{ fontSize: 14, color: C.orange, fontWeight: "bold" }}>{fmt(item.price)}</span>
+                  </div>
+                ))}
+              </div>
+            ))}
+            <div style={{ borderTop: `2px solid ${C.orange}`, paddingTop: 12, display: "flex", justifyContent: "space-between" }}>
+              <span style={{ fontWeight: "bold", color: C.brown }}>Total Shopping Budget</span>
+              <span style={{ fontWeight: "bold", color: C.orange, fontSize: 18 }}>{fmt(allCosts)}</span>
+            </div>
+          </div>
+          <div style={{ display: "flex", gap: 10, marginTop: 10 }}>
+            <button onClick={() => copyText(getMarketListText(), "market")} style={{ ...btnOutline, flex: 1 }}>
+              {copySuccess === "market" ? "✅ Copied!" : "📋 Copy as Text"}
+            </button>
+            <button onClick={() => saveAsImage(marketRef, "Market List")} style={{ ...btnOutline, flex: 1 }}>🖼 Save as Image</button>
+          </div>
+        </div>
+      )}
+
+      <button style={btnPrimary} onClick={() => { initQuote("recommended"); setScreen("quote"); }}>Generate Client Quote →</button>
+      <div style={{ display: "flex", gap: 12, marginTop: 12 }}>
+        <button style={{ ...btnOutline, flex: 1 }} onClick={() => { setCalc(initCalc()); setScreen("calc_name"); }}>Price Another</button>
+        <button style={{ ...btnOutline, flex: 1 }} onClick={() => setScreen("home")}>🏠 Home</button>
+      </div>
+    </Wrap>
+  );
+
+  // ── QUOTE ──
+  if (screen === "quote") return (
+    <Wrap profile={profile} onBack={() => setScreen("result")}>
+      <h2 style={headingStyle}>Client Quote Generator</h2>
+      <p style={subStyle}>Build your professional quote and send it with confidence.</p>
+
+      <div style={cardStyle}>
+        <label style={labelStyle}>Client Name</label>
+        <input style={inputStyle} placeholder="e.g. Amaka" value={quoteClient} onChange={e => setQuoteClient(e.target.value)} />
+      </div>
+
+      <div style={{ fontSize: 11, color: C.orange, fontWeight: "bold", letterSpacing: 2, marginBottom: 10 }}>SELECT PRICE TIER</div>
+      <div style={{ display: "flex", gap: 10, marginBottom: 20 }}>
+        {[["minimum", "Minimum", fmt(minimum)], ["recommended", "Recommended", fmt(recommended)], ["premium", "Premium", fmt(premium)]].map(([t, l, p]) => (
+          <div key={t} onClick={() => initQuote(t)} style={{ flex: 1, padding: 12, borderRadius: 12, border: `2px solid ${quoteTier === t ? C.orange : C.border}`, background: quoteTier === t ? C.orangePale : C.white, cursor: "pointer", textAlign: "center" }}>
+            <div style={{ fontSize: 11, color: quoteTier === t ? C.orange : C.muted, fontWeight: "bold", marginBottom: 4 }}>{l}</div>
+            <div style={{ fontSize: 13, color: C.brown, fontWeight: "bold" }}>{p}</div>
+          </div>
+        ))}
+      </div>
+
+      <div style={cardStyle}>
+        <label style={labelStyle}>Initial Deposit (defaults to 50%)</label>
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <span style={{ color: C.muted, fontSize: 14 }}>{sym}</span>
+          <input type="number" min="0" value={depositAmt} onChange={e => setDepositAmt(Number(e.target.value))} style={{ ...inputStyle, flex: 1 }} />
+          <button onClick={() => { const dep = Math.round(tierPrice[quoteTier] * 0.5); setDepositAmt(dep); }} style={{ ...btnOutline, fontSize: 12, padding: "8px 12px", whiteSpace: "nowrap" }}>Reset 50%</button>
+        </div>
+      </div>
+
+      <div style={{ fontSize: 11, color: C.orange, fontWeight: "bold", letterSpacing: 2, marginBottom: 10 }}>QUOTE STYLE</div>
+      <div style={{ display: "flex", gap: 12, marginBottom: 20 }}>
+        {[["minimal", "Clean & Minimal", "White, sharp, professional"], ["premium", "Bold & Premium", "Dark, gold, luxury feel"]].map(([s, l, d]) => (
+          <div key={s} onClick={() => setQuoteStyle(s)} style={{ flex: 1, padding: 14, borderRadius: 12, border: `2px solid ${quoteStyle === s ? C.orange : C.border}`, background: quoteStyle === s ? C.orangePale : C.white, cursor: "pointer" }}>
+            <div style={{ fontSize: 13, fontWeight: "bold", color: quoteStyle === s ? C.orange : C.brown, marginBottom: 4 }}>{l}</div>
+            <div style={{ fontSize: 11, color: C.muted }}>{d}</div>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ fontSize: 11, color: C.orange, fontWeight: "bold", letterSpacing: 2, marginBottom: 8 }}>YOUR QUOTE — EDIT ANY PART DIRECTLY</div>
+      <p style={{ fontSize: 12, color: C.muted, marginBottom: 10 }}>The template is fully editable. Change any word, add your own lines, make it yours.</p>
+      <textarea value={quoteText} onChange={e => setQuoteText(e.target.value)} rows={14} style={{ ...inputStyle, resize: "vertical", lineHeight: 1.9, fontSize: 14, marginBottom: 16 }} />
+
+      <div style={{ fontSize: 11, color: C.orange, fontWeight: "bold", letterSpacing: 2, marginBottom: 10 }}>PREVIEW</div>
+      <div ref={quoteRef} style={{ borderRadius: 16, padding: 28, marginBottom: 16, background: quoteStyle === "premium" ? "#0d0d0d" : "#ffffff", border: quoteStyle === "premium" ? "1px solid #c9820a" : `1px solid ${C.border}`, boxShadow: C.shadowMd }}>
+        <div style={{ fontSize: 18, fontWeight: "bold", color: quoteStyle === "premium" ? C.goldLight : C.orange, marginBottom: 4 }}>{profile.brand}</div>
+        <div style={{ fontSize: 10, color: quoteStyle === "premium" ? "#888" : C.muted, marginBottom: 20, letterSpacing: 1 }}>PROFESSIONAL QUOTE · {today}</div>
+        <pre style={{ fontSize: 14, color: quoteStyle === "premium" ? "#f0e8d0" : C.brown, lineHeight: 2, margin: 0, whiteSpace: "pre-wrap", fontFamily: "Georgia, serif" }}>{quoteText}</pre>
+      </div>
+
+      <div style={{ display: "flex", gap: 10, marginBottom: 12 }}>
+        <button onClick={() => copyText(quoteText, "quote")} style={{ ...btnPrimary, flex: 1 }}>{copySuccess === "quote" ? "✅ Copied!" : "📋 Copy Quote"}</button>
+        <button onClick={() => saveAsImage(quoteRef, "Client Quote")} style={{ ...btnOutline, flex: 1 }}>🖼 Save Image</button>
+      </div>
+      <button style={{ ...btnOutline, width: "100%", marginTop: 4 }} onClick={() => setScreen("home")}>🏠 Home</button>
+    </Wrap>
+  );
+
+  // ── HISTORY ──
+  if (screen === "history") return (
+    <Wrap profile={profile} onBack={() => setScreen("home")}>
+      <h2 style={headingStyle}>Your History</h2>
+      <p style={subStyle}>All your past calculations. Tap any outfit to expand.</p>
+
+      <div style={{ display: "flex", gap: 8, marginBottom: 20, overflowX: "auto", paddingBottom: 4 }}>
+        {[["all", "All"], ["inprogress", "🟡 In Progress"], ["completed", "✅ Completed"], ["cancelled", "❌ Cancelled"]].map(([f, l]) => (
+          <button key={f} onClick={() => setHistoryFilter(f)} style={{ padding: "8px 14px", borderRadius: 20, border: `1.5px solid ${historyFilter === f ? C.orange : C.border}`, background: historyFilter === f ? C.orangePale : C.white, color: historyFilter === f ? C.orange : C.muted, fontWeight: "bold", cursor: "pointer", fontSize: 12, whiteSpace: "nowrap", fontFamily: "Georgia, serif" }}>{l}</button>
+        ))}
+      </div>
+
+      {history.filter(h => historyFilter === "all" || (h.status || "inprogress") === historyFilter).length === 0 && (
+        <div style={{ ...cardStyle, textAlign: "center", padding: 40 }}>
+          <div style={{ fontSize: 40, marginBottom: 12 }}>📂</div>
+          <p style={{ color: C.muted }}>No calculations here yet.</p>
+        </div>
+      )}
+
+      {history.filter(h => historyFilter === "all" || (h.status || "inprogress") === historyFilter).map(entry => {
+        const st = STATUS[entry.status || "inprogress"];
+        const isOpen = activeHistory?.id === entry.id;
+        return (
+          <div key={entry.id} style={{ ...cardStyle, cursor: "pointer" }} onClick={() => setActiveHistory(isOpen ? null : entry)}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+              <div>
+                <div style={{ fontSize: 15, fontWeight: "bold", color: C.brown, marginBottom: 4 }}>{entry.outfitName}</div>
+                <div style={{ fontSize: 12, color: C.muted, marginBottom: 8 }}>{entry.date}</div>
+                <span style={{ fontSize: 11, color: st.color, background: st.pale, padding: "3px 10px", borderRadius: 20, fontWeight: "bold" }}>{st.emoji} {st.label}</span>
+              </div>
+              <div style={{ textAlign: "right" }}>
+                <div style={{ fontSize: 16, fontWeight: "bold", color: C.orange }}>{fmt(entry.recommended)}</div>
+                <div style={{ fontSize: 11, color: C.muted }}>recommended</div>
+                <div style={{ fontSize: 12, color: isOpen ? C.orange : C.muted, marginTop: 8 }}>{isOpen ? "▲ Close" : "▼ View"}</div>
+              </div>
+            </div>
+
+            {isOpen && (
+              <div style={{ marginTop: 16, borderTop: `1px solid ${C.border}`, paddingTop: 16 }}>
+                <div style={{ fontSize: 11, color: C.orange, fontWeight: "bold", letterSpacing: 1, marginBottom: 10 }}>PRICING TIERS</div>
+                {[["Minimum", fmt(entry.minimum)], ["Recommended", fmt(entry.recommended)], ["Premium", fmt(entry.premium)]].map(([l, v]) => (
+                  <div key={l} style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+                    <span style={{ fontSize: 13, color: C.muted }}>{l}</span>
+                    <span style={{ fontSize: 13, color: C.brown, fontWeight: "bold" }}>{v}</span>
+                  </div>
+                ))}
+
+                {entry.marketList && entry.marketList.length > 0 && (
+                  <div style={{ marginTop: 16 }}>
+                    <div style={{ fontSize: 11, color: C.orange, fontWeight: "bold", letterSpacing: 1, marginBottom: 12 }}>🛒 MARKET LIST</div>
+                    {entry.marketList.map(cat => (
+                      <div key={cat.id} style={{ marginBottom: 12 }}>
+                        <div style={{ fontSize: 11, color: C.muted, fontWeight: "bold", marginBottom: 6 }}>{cat.emoji} {cat.section.toUpperCase()}</div>
+                        {cat.items.map((item, i) => (
+                          <div key={i} style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: C.brown, paddingBottom: 6, marginBottom: 6, borderBottom: i < cat.items.length - 1 ? `1px solid ${C.border}` : "none" }}>
+                            <span>☐ {item.label}</span>
+                            <span style={{ color: C.orange, fontWeight: "bold" }}>{fmt(item.price)}</span>
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+                    <div style={{ borderTop: `1px solid ${C.border}`, paddingTop: 10, display: "flex", justifyContent: "space-between" }}>
+                      <span style={{ fontSize: 13, fontWeight: "bold", color: C.brown }}>Total</span>
+                      <span style={{ fontSize: 13, fontWeight: "bold", color: C.orange }}>{fmt(entry.allCosts)}</span>
+                    </div>
+                  </div>
+                )}
+
+                <div style={{ marginTop: 16 }}>
+                  <div style={{ fontSize: 11, color: C.orange, fontWeight: "bold", letterSpacing: 1, marginBottom: 10 }}>UPDATE STATUS</div>
+                  <div style={{ display: "flex", gap: 8 }}>
+                    {Object.entries(STATUS).map(([key, s]) => (
+                      <button key={key} onClick={e => { e.stopPropagation(); updateHistoryStatus(entry.id, key); }}
+                        style={{ flex: 1, padding: "8px 4px", borderRadius: 10, border: `1.5px solid ${(entry.status || "inprogress") === key ? s.color : C.border}`, background: (entry.status || "inprogress") === key ? s.pale : C.white, color: s.color, fontWeight: "bold", cursor: "pointer", fontSize: 11, fontFamily: "Georgia, serif" }}>
+                        {s.emoji} {s.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div style={{ display: "flex", gap: 10, marginTop: 14 }}>
+                  <button onClick={e => { e.stopPropagation(); setCalc(p => ({ ...p, outfitName: entry.outfitName + " (copy)" })); setScreen("calc_costs"); }} style={{ ...btnOutline, flex: 1, fontSize: 12 }}>🔄 Reorder</button>
+                  <button onClick={e => { e.stopPropagation(); if (window.confirm("Delete this calculation?")) deleteHistory(entry.id); }} style={{ flex: 1, padding: "12px", background: C.redPale, border: `1.5px solid ${C.red}`, borderRadius: 12, color: C.red, fontWeight: "bold", cursor: "pointer", fontSize: 12, fontFamily: "Georgia, serif" }}>🗑 Delete</button>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </Wrap>
+  );
+
+  return null;
+}
+
+function Wrap({ children, profile, onBack }) {
+  return (
+    <div style={{ minHeight: "100vh", background: "#fdf6ee", fontFamily: "Georgia, serif", color: "#2d1a0e", display: "flex", flexDirection: "column", alignItems: "center", padding: "0 16px 60px" }}>
+      <div style={{ width: "100%", maxWidth: 500, paddingTop: 24, paddingBottom: 8, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <div>
+          <div style={{ fontSize: 20, fontWeight: "bold", color: "#e85d04", letterSpacing: 2 }}>ChargeRight</div>
+          {profile?.brand && <div style={{ fontSize: 10, color: "#9a7560", letterSpacing: 1 }}>{profile.brand.toUpperCase()}</div>}
+        </div>
+        {onBack && <button onClick={onBack} style={{ background: "none", border: "none", color: "#e85d04", cursor: "pointer", fontSize: 14, fontFamily: "Georgia, serif" }}>← Back</button>}
+      </div>
+      <div style={{ width: "100%", maxWidth: 500 }}>{children}</div>
+    </div>
+  );
+}
